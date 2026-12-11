@@ -23,7 +23,7 @@ export default function FieldVsDistance({ curve, rc, corners, marks = [] }: Prop
               label={{ value: 'r (m, log)', position: 'insideBottom', offset: -8, fill: COLORS.muted, fontSize: 11 }} />
             <YAxis {...AXIS} domain={['auto', 'auto']} unit=" dB" width={62} />
             <Tooltip {...TOOLTIP} formatter={(v: number) => `${v.toFixed(1)} dB`} labelFormatter={v => `r = ${Number(v).toFixed(2)} m`} />
-            <Legend wrapperStyle={{ fontSize: 12, color: COLORS.muted }} />
+            <Legend verticalAlign="top" height={26} wrapperStyle={{ fontSize: 12, color: COLORS.muted }} />
             <ReferenceLine x={rc} stroke={COLORS.caution} strokeDasharray="4 3" label={{ value: 'r_c', fill: COLORS.caution, fontSize: 11, position: 'insideTopRight' }} />
             <Line dataKey="direct" name="Direct" stroke={COLORS.good} dot={false} strokeDasharray="5 3" isAnimationActive={false} />
             <Line dataKey="reverberant" name="Reverberant" stroke={COLORS.muted} dot={false} strokeDasharray="5 3" isAnimationActive={false} />

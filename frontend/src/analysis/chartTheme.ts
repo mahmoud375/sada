@@ -1,7 +1,32 @@
-export const AXIS = { stroke: '#3d5473', tick: { fill: '#6b85a5', fontSize: 11 } };
-export const GRID = { stroke: '#1c2e45' };
-export const TOOLTIP = {
-  contentStyle: { background: '#111e33', border: '1px solid #243550', borderRadius: 4, fontSize: 12 },
-  labelStyle: { color: '#e2eaf4' },
+export const AXIS = {
+  stroke: 'var(--border)',
+  tick: { fill: 'var(--text-muted)', fontSize: 11 },
 };
-export const COLORS = { accent: '#2bbdf7', good: '#22d3a5', caution: '#f5a623', bad: '#ef4444', muted: '#6b85a5', text: '#e2eaf4' };
+
+export const GRID = {
+  stroke: 'var(--border-subtle)',
+};
+
+export const TOOLTIP = {
+  contentStyle: {
+    background: 'var(--surface)',
+    border: '1px solid var(--border)',
+    borderRadius: 6,
+    fontSize: 12,
+    color: 'var(--text)',
+    whiteSpace: 'normal' as const,
+    maxWidth: 240,
+  },
+  labelStyle: { color: 'var(--text)' },
+  wrapperStyle: { maxWidth: 'calc(100% - 16px)', zIndex: 10 },
+};
+
+export const COLORS = {
+  accent: 'var(--accent)',
+  good: 'var(--good)',
+  caution: 'var(--caution)',
+  bad: 'var(--bad)',
+  muted: 'var(--text-muted)',
+  text: 'var(--text)',
+  hoverFill: 'var(--panel-hover)',
+};

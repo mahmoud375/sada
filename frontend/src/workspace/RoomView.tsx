@@ -13,12 +13,12 @@ interface Props {
 }
 
 type Drag =
-  | { kind: 'opening'; id: string; moved: boolean }
-  | { kind: 'source'; moved: boolean }
+  | { kind: 'opening'; id: string; moved: boolean; startX: number; startY: number }
+  | { kind: 'source'; moved: boolean; startX: number; startY: number }
   | { kind: 'floor'; x: number; y: number };
 
-const PAD = 34;
 const WALL_NAMES: Record<WallId, string> = { S: 'south', N: 'north', W: 'west', E: 'east' };
+const TOUCH_DRAG_THRESHOLD = 4;
 
 function Star({ x, y, r }: { x: number; y: number; r: number }) {
   const pts = Array.from({ length: 10 }, (_, i) => {
@@ -32,18 +32,29 @@ function Star({ x, y, r }: { x: number; y: number; r: number }) {
 export default function RoomView({ room, analysis, catalog, listener, onRoomEdit, onListener }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 600, h: 420 });
+  const [size, setSize] = useState({ w: 320, h: 280 });
   const [draft, setDraft] = useState<RoomSpec | null>(null);
+  const draftRef = useRef<RoomSpec | null>(null);
   const dragRef = useRef<Drag | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [hover, setHover] = useState<{ px: number; py: number; x: number; y: number } | null>(null);
   const [showHeat, setShowHeat] = useState(true);
   const [editError, setEditError] = useState<string | null>(null);
 
+  function updateDraft(next: RoomSpec | null) {
+    draftRef.current = next;
+    setDraft(next);
+  }
+
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
+    const sync = (w: number, h: number) => {
+      if (w > 0 && h > 0) setSize({ w: Math.round(w), h: Math.round(h) });
+    };
+    const rect = el.getBoundingClientRect();
+    sync(rect.width, rect.height);
+    const ro = new ResizeObserver(([e]) => sync(e.contentRect.width, e.contentRect.height));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -51,7 +62,8 @@ export default function RoomView({ room, analysis, catalog, listener, onRoomEdit
   const view = draft ?? room;
   const L = view.length;
   const W = view.width;
-  const s = Math.max(4, Math.min((size.w - 2 * PAD) / L, (size.h - 2 * PAD) / W));
+  const pad = size.w < 420 ? 28 : 34;
+  const s = Math.max(4, Math.min((size.w - 2 * pad) / L, (size.h - 2 * pad) / W));
   const ox = (size.w - s * L) / 2;
   const oy = (size.h - s * W) / 2;
   const sx = (x: number) => ox + x * s;
@@ -71,37 +83,57 @@ export default function RoomView({ room, analysis, catalog, listener, onRoomEdit
 
   function onPointerDown(e: React.PointerEvent, d: Drag) {
     e.stopPropagation();
-    svgRef.current!.setPointerCapture(e.pointerId);
+    if (e.pointerType === 'touch') e.preventDefault();
+    try {
+      svgRef.current?.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic pointer events may not have an active pointer id to capture.
+    }
     dragRef.current = d;
+    if (e.pointerType === 'touch') setHover(null);
   }
 
   function onPointerMove(e: React.PointerEvent) {
     const p = toRoom(e);
     const d = dragRef.current;
     if (!d) {
+      if (e.pointerType === 'touch') return;
       const inside = p.x >= 0 && p.x <= L && p.y >= 0 && p.y <= W;
       const r = svgRef.current!.getBoundingClientRect();
       setHover(inside ? { px: e.clientX - r.left, py: e.clientY - r.top, ...p } : null);
       return;
     }
     if (d.kind === 'opening') {
+      if (!d.moved && e.pointerType === 'touch' && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < TOUCH_DRAG_THRESHOLD) {
+        return;
+      }
       const o = room.openings.find(q => q.id === d.id)!;
       const { wall, along } = nearestWall(room, p.x, p.y);
       const off = fitOffset(room, o.id, wall, o.width, along - o.width / 2);
       if (off === null) return;
       d.moved = true;
-      setDraft({ ...room, openings: room.openings.map(q => (q.id === o.id ? { ...q, wall, offset: off } : q)) });
+      updateDraft({ ...room, openings: room.openings.map(q => (q.id === o.id ? { ...q, wall, offset: off } : q)) });
     } else if (d.kind === 'source') {
+      if (!d.moved && e.pointerType === 'touch' && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < TOUCH_DRAG_THRESHOLD) {
+        return;
+      }
       d.moved = true;
       const x = Math.min(Math.max(p.x, 0.1), L - 0.1);
       const y = Math.min(Math.max(p.y, 0.1), W - 0.1);
-      setDraft({ ...room, source: { x, y } });
+      updateDraft({ ...room, source: { x, y } });
     }
   }
 
   function onPointerUp(e: React.PointerEvent) {
     const d = dragRef.current;
     dragRef.current = null;
+    try {
+      if (svgRef.current?.hasPointerCapture(e.pointerId)) {
+        svgRef.current.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore if pointer capture was already released.
+    }
     if (!d) return;
     if (d.kind === 'floor') {
       const p = toRoom(e);
@@ -113,16 +145,22 @@ export default function RoomView({ room, analysis, catalog, listener, onRoomEdit
       setEditError(null);
       return;
     }
-    if (draft && d.moved) {
+    const latest = draftRef.current;
+    if (latest && d.moved) {
       if (d.kind === 'source') {
-        onRoomEdit(draft, `source moved to (${draft.source.x.toFixed(1)}, ${draft.source.y.toFixed(1)}) m`);
+        onRoomEdit(latest, `source moved to (${latest.source.x.toFixed(1)}, ${latest.source.y.toFixed(1)}) m`);
       } else {
-        const o = draft.openings.find(q => q.id === d.id)!;
-        onRoomEdit(draft, `${o.label.toLowerCase()} moved to the ${WALL_NAMES[o.wall]} wall`);
+        const o = latest.openings.find(q => q.id === d.id)!;
+        onRoomEdit(latest, `${o.label.toLowerCase()} moved to the ${WALL_NAMES[o.wall]} wall`);
         setSelected(d.id);
       }
     }
-    setDraft(null);
+    updateDraft(null);
+  }
+
+  function onPointerCancel() {
+    dragRef.current = null;
+    updateDraft(null);
   }
 
   function addOpening(kind: 'door' | 'window') {
@@ -236,10 +274,12 @@ export default function RoomView({ room, analysis, catalog, listener, onRoomEdit
           ref={svgRef}
           width={size.w}
           height={size.h}
+          viewBox={`0 0 ${size.w} ${size.h}`}
           role="img"
           aria-label={`Plan of a ${L} by ${W} metre room`}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
           onPointerLeave={() => setHover(null)}
         >
           <rect
@@ -252,10 +292,10 @@ export default function RoomView({ room, analysis, catalog, listener, onRoomEdit
           )}
           <rect className="room-walls" x={sx(0)} y={sy(W)} width={L * s} height={W * s} pointerEvents="none" />
 
-          <text className="room-dim" x={sx(L / 2)} y={sy(0) + 24} textAnchor="middle">L = {L} m</text>
+          <text className="room-dim" x={sx(L / 2)} y={sy(0) + 20} textAnchor="middle">L = {L} m</text>
           <text className="room-dim" x={sx(0) - 12} y={sy(W / 2)} textAnchor="middle" transform={`rotate(-90 ${sx(0) - 12} ${sy(W / 2)})`}>W = {W} m</text>
           {(['S', 'N', 'W', 'E'] as WallId[]).map(w => {
-            const pos = { S: [sx(L) + 10, sy(0) + 4], N: [sx(L) + 10, sy(W) + 4], W: [sx(0) - 4, sy(W) - 8], E: [sx(L) + 4, sy(W) - 8] }[w];
+            const pos = { S: [sx(L) + 8, sy(0) + 4], N: [sx(L) + 8, sy(W) + 4], W: [sx(0) - 4, sy(W) - 8], E: [sx(L) + 4, sy(W) - 8] }[w];
             return <text key={w} className="room-wall-label" x={pos[0]} y={pos[1]}>{w}</text>;
           })}
 
@@ -281,7 +321,7 @@ export default function RoomView({ room, analysis, catalog, listener, onRoomEdit
                 role="button"
                 aria-label={`${o.label}, ${o.width.toFixed(2)} by ${o.height.toFixed(2)} m on the ${WALL_NAMES[o.wall]} wall`}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(o.id); } }}
-                onPointerDown={e => onPointerDown(e, { kind: 'opening', id: o.id, moved: false })}>
+                onPointerDown={e => onPointerDown(e, { kind: 'opening', id: o.id, moved: false, startX: e.clientX, startY: e.clientY })}>
                 <line className="opening-hit" x1={sx(g.x1)} y1={sy(g.y1)} x2={sx(g.x2)} y2={sy(g.y2)} />
                 <line className="opening-seg" x1={sx(g.x1)} y1={sy(g.y1)} x2={sx(g.x2)} y2={sy(g.y2)} />
                 {o.kind === 'door' && o.gap_height > 0 && (
@@ -292,12 +332,19 @@ export default function RoomView({ room, analysis, catalog, listener, onRoomEdit
           })}
 
           <g className="source-star" tabIndex={0} role="button" aria-label={`Lecturer at ${src.x.toFixed(1)}, ${src.y.toFixed(1)} m`}
-            onPointerDown={e => onPointerDown(e, { kind: 'source', moved: false })}>
+            onPointerDown={e => onPointerDown(e, { kind: 'source', moved: false, startX: e.clientX, startY: e.clientY })}>
+            <circle className="source-hit" cx={sx(src.x)} cy={sy(src.y)} r={22} />
             <Star x={sx(src.x)} y={sy(src.y)} r={11} />
           </g>
         </svg>
         {hover && hoverSpl !== null && showHeat && !dragRef.current && (
-          <div className="room-tooltip" style={{ left: hover.px + 14, top: hover.py + 14 }}>
+          <div
+            className="room-tooltip"
+            style={{
+              left: Math.max(8, Math.min(hover.px + 14, size.w - 170)),
+              top: Math.max(8, Math.min(hover.py + 14, size.h - 34)),
+            }}
+          >
             {hoverSpl.toFixed(1)} dB at r = {Math.hypot(hover.x - src.x, hover.y - src.y).toFixed(2)} m
           </div>
         )}

@@ -14,23 +14,25 @@ function fmt(v: number | null | undefined, p: number) {
 
 function PresetTable({ p }: { p: VerificationPreset }) {
   return (
-    <table className="data-table verify-table">
-      <thead>
-        <tr><th>Quantity</th><th>Lecture printed</th><th>Sada computed</th><th>Reference</th><th>Check</th><th>Note</th></tr>
-      </thead>
-      <tbody>
-        {p.rows.map(r => (
-          <tr key={r.quantity} className={r.printed != null && round(r.printed, r.precision) !== round(r.computed, r.precision) ? 'row-differs' : ''}>
-            <td>{r.quantity}</td>
-            <td>{fmt(r.printed, r.precision)}{r.printed != null && ` ${r.unit}`}</td>
-            <td><strong>{fmt(r.computed, r.precision)}</strong> {r.unit}</td>
-            <td>{fmt(r.golden, r.precision)}</td>
-            <td><span className={`pass-mark ${r.pass ? 'is-pass' : 'is-fail'}`}>{r.pass ? '✓ pass' : '✗ fail'}</span></td>
-            <td className="note-cell">{r.note ?? ''}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="table-scroll">
+      <table className="data-table verify-table">
+        <thead>
+          <tr><th>Quantity</th><th>Lecture printed</th><th>Sada computed</th><th>Reference</th><th>Check</th><th>Note</th></tr>
+        </thead>
+        <tbody>
+          {p.rows.map(r => (
+            <tr key={r.quantity} className={r.printed != null && round(r.printed, r.precision) !== round(r.computed, r.precision) ? 'row-differs' : ''}>
+              <td>{r.quantity}</td>
+              <td>{fmt(r.printed, r.precision)}{r.printed != null && ` ${r.unit}`}</td>
+              <td><strong>{fmt(r.computed, r.precision)}</strong> {r.unit}</td>
+              <td>{fmt(r.golden, r.precision)}</td>
+              <td><span className={`pass-mark ${r.pass ? 'is-pass' : 'is-fail'}`}>{r.pass ? '✓ pass' : '✗ fail'}</span></td>
+              <td className="note-cell">{r.note ?? ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

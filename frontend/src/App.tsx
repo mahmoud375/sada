@@ -17,7 +17,7 @@ export default function App() {
     setScreen('workspace');
   }
 
-  const tab = (id: Screen, label: string) => (
+  const tab = (id: Screen, label: React.ReactNode) => (
     <button className={`nav-tab${screen === id ? ' active' : ''}`} aria-current={screen === id ? 'page' : undefined}
       onClick={() => setScreen(id)}>{label}</button>
   );
@@ -25,11 +25,13 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <span className="app-brand">Sada · <span lang="ar">صدى</span></span>
-        <nav className="app-nav">
+        <span className="app-brand">
+          Sada<span className="app-brand-ar"> · <span lang="ar">صدى</span></span>
+        </span>
+        <nav className="app-nav" aria-label="Primary">
           {tab('wizard', 'Room setup')}
           {tab('workspace', 'Workspace')}
-          {tab('verification', 'Verify (Lecture 6)')}
+          {tab('verification', <>Verify<span className="nav-tab-extra"> (Lecture 6)</span></>)}
           {tab('guide', 'Guide')}
         </nav>
       </header>
