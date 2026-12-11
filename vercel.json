@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "backend/sada/main.py": {
+      "maxDuration": 60,
+      "includeFiles": "backend/sada/catalog.json",
+      "excludeFiles": "{backend/tests/**,frontend/src/**,frontend/node_modules/**,frontend/dist/**,docs/**,specs/**,.agents/**,.claude/**,.specify/**,README.md,run.sh}"
+    }
+  }
+}

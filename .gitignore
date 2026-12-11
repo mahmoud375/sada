@@ -1,0 +1,27 @@
+# Python
+backend/.venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Vercel
+.vercel/
+
+# General
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+*.swp
+*.tmp
+
+.agents
+.claude
+.specify

@@ -1,0 +1,34 @@
+[project]
+name = "sada"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.138",
+    "uvicorn[standard]>=0.30",
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "python-multipart>=0.0.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+
+[tool.uv]
+package = false
+default-groups = []
+
+[tool.vercel]
+entrypoint = "backend.sada.main:app"
+
+[tool.vercel.scripts]
+build = "npm --prefix frontend ci && npm --prefix frontend run build"
+
+[tool.vercel.fastapi.static]
+exclude = true

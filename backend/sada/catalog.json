@@ -1,0 +1,170 @@
+{
+  "occupant_absorption": 0.45,
+  "door": { "width": 0.9, "height": 2.2 },
+  "gap_alpha": 1.0,
+  "verdicts": {
+    "ideal":  { "label": "Ideal for speech/teaching",  "tone": "good" },
+    "dry":    { "label": "Too dry / dead",              "tone": "caution" },
+    "live":   { "label": "Acceptable / slightly live",  "tone": "caution" },
+    "muddy":  { "label": "Speech gets muddy",           "tone": "bad" }
+  },
+  "materials": {
+    "door": [
+      { "id": "wooden", "label": "Wooden door", "alpha": 0.17 },
+      { "id": "glass",  "label": "Glass door",  "alpha": 0.18 },
+      { "id": "metal",  "label": "Metal door",  "alpha": 0.02 }
+    ],
+    "window": [
+      { "id": "glass",          "label": "Glass window",   "alpha": 0.18 },
+      { "id": "light_curtains", "label": "Light curtains", "alpha": 0.15 },
+      { "id": "heavy_drapes",   "label": "Heavy drapes",   "alpha": 0.55 }
+    ]
+  },
+  "questions": [
+    {
+      "id": "room_type",
+      "label": "Room / event type",
+      "default": "lecture",
+      "options": [
+        { "id": "lecture",       "label": "Lecture room / classroom", "value": { "room_type": "lecture",       "t60_lo": 0.4, "t60_hi": 0.6, "area_per_seat": 1.5 } },
+        { "id": "amphitheater",  "label": "Amphitheater (مدرج)",      "value": { "room_type": "amphitheater",  "t60_lo": 0.6, "t60_hi": 0.9, "area_per_seat": 0.8 } },
+        { "id": "meeting",       "label": "Meeting room",             "value": { "room_type": "meeting",       "t60_lo": 0.4, "t60_hi": 0.6, "area_per_seat": 2.5 } },
+        { "id": "auditorium",    "label": "Auditorium / theater",     "value": { "room_type": "auditorium",    "t60_lo": 0.9, "t60_hi": 1.3, "area_per_seat": 0.7 } },
+        { "id": "multi_purpose", "label": "Multi-purpose hall",       "value": { "room_type": "multi_purpose", "t60_lo": 0.8, "t60_hi": 1.2, "area_per_seat": 1.0 } }
+      ]
+    },
+    {
+      "id": "size",
+      "label": "Room size (L × W × H)",
+      "default": "standard_classroom",
+      "options": [
+        { "id": "small_classroom",    "label": "Small classroom 8×6×3 m",       "value": { "length": 8,  "width": 6,  "height": 3.0 } },
+        { "id": "standard_classroom", "label": "Standard classroom 10×8×3.2 m", "value": { "length": 10, "width": 8,  "height": 3.2 } },
+        { "id": "lecture_hall",       "label": "Lecture hall 15×12×4 m",        "value": { "length": 15, "width": 12, "height": 4.0 } },
+        { "id": "large_amphitheater", "label": "Large amphitheater 25×20×6 m",  "value": { "length": 25, "width": 20, "height": 6.0 } },
+        { "id": "auditorium_size",    "label": "Auditorium 35×25×10 m",         "value": { "length": 35, "width": 25, "height": 10.0 } },
+        { "id": "lecture6_example",   "label": "Lecture 6 example 8×4×2.8 m",   "value": { "length": 8,  "width": 4,  "height": 2.8 } }
+      ]
+    },
+    {
+      "id": "floor",
+      "label": "Floor",
+      "default": "ceramic_tiles",
+      "options": [
+        { "id": "ceramic_tiles",   "label": "Ceramic / porcelain tiles",  "value": { "alpha": 0.01, "label": "Ceramic tiles" } },
+        { "id": "marble_terrazzo", "label": "Marble / terrazzo",          "value": { "alpha": 0.01, "label": "Marble / terrazzo" } },
+        { "id": "bare_concrete",   "label": "Bare concrete / screed",     "value": { "alpha": 0.02, "label": "Bare concrete" } },
+        { "id": "vinyl_linoleum",  "label": "Vinyl / linoleum",           "value": { "alpha": 0.03, "label": "Vinyl / linoleum" } },
+        { "id": "wood_parquet",    "label": "Wood / parquet",             "value": { "alpha": 0.10, "label": "Wood / parquet" } },
+        { "id": "thin_carpet",     "label": "Thin carpet",                "value": { "alpha": 0.14, "label": "Thin carpet" } },
+        { "id": "thick_carpet",    "label": "Thick carpet with underlay", "value": { "alpha": 0.57, "label": "Thick carpet" } }
+      ]
+    },
+    {
+      "id": "ceiling",
+      "label": "Ceiling",
+      "default": "painted_concrete",
+      "options": [
+        { "id": "painted_concrete", "label": "Painted concrete / plaster", "value": { "alpha": 0.02, "label": "Painted concrete" } },
+        { "id": "gypsum",           "label": "Gypsum board",               "value": { "alpha": 0.05, "label": "Gypsum board" } },
+        { "id": "wood_panels",      "label": "Wood panels",                "value": { "alpha": 0.10, "label": "Wood panels" } },
+        { "id": "acoustic_tiles",   "label": "Suspended acoustic tiles",   "value": { "alpha": 0.81, "label": "Acoustic tiles" } }
+      ]
+    },
+    {
+      "id": "walls",
+      "label": "Walls (all four)",
+      "default": "painted_plaster",
+      "options": [
+        { "id": "painted_plaster", "label": "Painted plaster / concrete", "value": { "alpha": 0.02, "label": "Painted plaster" } },
+        { "id": "painted_brick",   "label": "Painted brick",              "value": { "alpha": 0.02, "label": "Painted brick" } },
+        { "id": "ceramic_tiles",   "label": "Ceramic tiles",              "value": { "alpha": 0.01, "label": "Ceramic tiles" } },
+        { "id": "gypsum",          "label": "Gypsum board",               "value": { "alpha": 0.05, "label": "Gypsum board" } },
+        { "id": "wood_paneling",   "label": "Wood / plywood paneling",    "value": { "alpha": 0.17, "label": "Wood / plywood paneling" } },
+        { "id": "fabric_panels",   "label": "Fabric acoustic panels",     "value": { "alpha": 0.80, "label": "Fabric acoustic panels" } }
+      ]
+    },
+    {
+      "id": "curtains",
+      "label": "Window curtains",
+      "default": "none",
+      "options": [
+        { "id": "none",           "label": "None",           "value": { "alpha": null } },
+        { "id": "light_curtains", "label": "Light curtains", "value": { "alpha": 0.15, "label": "Light curtains" } },
+        { "id": "heavy_drapes",   "label": "Heavy drapes",   "value": { "alpha": 0.55, "label": "Heavy drapes" } }
+      ]
+    },
+    {
+      "id": "doors",
+      "label": "Doors (each 2.2 m × 0.9 m)",
+      "default": "one_wooden",
+      "options": [
+        { "id": "one_wooden", "label": "1 wooden door",  "value": { "count": 1, "alpha": 0.17, "label": "Wooden door" } },
+        { "id": "two_wooden", "label": "2 wooden doors", "value": { "count": 2, "alpha": 0.17, "label": "Wooden door" } },
+        { "id": "one_glass",  "label": "1 glass door",   "value": { "count": 1, "alpha": 0.18, "label": "Glass door" } },
+        { "id": "one_metal",  "label": "1 metal door",   "value": { "count": 1, "alpha": 0.02, "label": "Metal door" } }
+      ]
+    },
+    {
+      "id": "door_gap",
+      "label": "Door gap (per door, across its width)",
+      "default": "none",
+      "options": [
+        { "id": "none",      "label": "None",                     "value": { "height": 0.0 } },
+        { "id": "gap_1_5cm", "label": "1.5 cm gap (α = 1.0)",     "value": { "height": 0.015 } }
+      ]
+    },
+    {
+      "id": "windows",
+      "label": "Windows (glass α = 0.18)",
+      "default": "several_windows",
+      "options": [
+        { "id": "no_windows",        "label": "None",                                  "value": { "fraction": 0.0,  "per_wall": 0, "alpha": 0.18 } },
+        { "id": "few_small_windows", "label": "Few small windows (5% of wall area)",    "value": { "fraction": 0.05, "per_wall": 2, "alpha": 0.18 } },
+        { "id": "several_windows",   "label": "Several windows (15%)",                 "value": { "fraction": 0.15, "per_wall": 3, "alpha": 0.18 } },
+        { "id": "large_glass_walls", "label": "Large glass walls (30%)",               "value": { "fraction": 0.30, "per_wall": 1, "alpha": 0.18 } }
+      ]
+    },
+    {
+      "id": "seating",
+      "label": "Seating (absorption per empty seat)",
+      "default": "plastic_wooden_chairs",
+      "options": [
+        { "id": "no_fixed_seating",      "label": "No fixed seating",               "value": { "empty_alpha": 0.0,  "label": "No fixed seating" } },
+        { "id": "plastic_wooden_chairs", "label": "Plastic / wooden chairs",        "value": { "empty_alpha": 0.02, "label": "Plastic / wooden chairs" } },
+        { "id": "wooden_tiered_benches", "label": "Wooden tiered benches (مدرجات)", "value": { "empty_alpha": 0.03, "label": "Wooden tiered benches" } },
+        { "id": "upholstered_seats",     "label": "Upholstered seats",              "value": { "empty_alpha": 0.28, "label": "Upholstered seats" } }
+      ]
+    },
+    {
+      "id": "occupancy",
+      "label": "Occupancy",
+      "default": "half",
+      "options": [
+        { "id": "empty",   "label": "Empty",        "value": { "fraction": 0.0  } },
+        { "id": "quarter", "label": "Quarter full", "value": { "fraction": 0.25 } },
+        { "id": "half",    "label": "Half full",    "value": { "fraction": 0.5  } },
+        { "id": "full",    "label": "Full",         "value": { "fraction": 1.0  } }
+      ]
+    },
+    {
+      "id": "speaker",
+      "label": "Speaker",
+      "default": "unamplified_voice",
+      "options": [
+        { "id": "unamplified_voice", "label": "Unamplified voice L_W 70 dB",              "value": { "lw": 70.0  } },
+        { "id": "mic_speakers",      "label": "Voice with microphone + speakers 90 dB",   "value": { "lw": 90.0  } },
+        { "id": "loud_pa",           "label": "Loud PA system 108 dB",                    "value": { "lw": 108.0 } }
+      ]
+    },
+    {
+      "id": "source_position",
+      "label": "Source position",
+      "default": "standing",
+      "options": [
+        { "id": "standing", "label": "Standing on the floor / stage Q = 2", "value": { "q": 2.0 } },
+        { "id": "elevated", "label": "Elevated / free space Q = 1",         "value": { "q": 1.0 } }
+      ]
+    }
+  ]
+}
